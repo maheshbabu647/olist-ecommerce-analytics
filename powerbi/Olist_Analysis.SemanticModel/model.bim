@@ -1,0 +1,219 @@
+{
+  "name": "Olist_Analysis",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "vw_monthly_sales_performance",
+        "columns": [
+          {
+            "name": "sales_month",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM",
+            "sourceColumn": "sales_month"
+          },
+          {
+            "name": "total_orders",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "total_orders"
+          },
+          {
+            "name": "unique_customers",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "unique_customers"
+          },
+          {
+            "name": "total_sales",
+            "dataType": "decimal",
+            "formatString": "\"R$\"#,0.00",
+            "sourceColumn": "total_sales"
+          },
+          {
+            "name": "avg_order_value",
+            "dataType": "decimal",
+            "formatString": "\"R$\"#,0.00",
+            "sourceColumn": "avg_order_value"
+          },
+          {
+            "name": "avg_orders_per_customer",
+            "dataType": "double",
+            "formatString": "0.000",
+            "sourceColumn": "avg_orders_per_customer"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Delivered Sales",
+            "expression": "SUM(vw_monthly_sales_performance[total_sales])",
+            "formatString": "\"R$\"#,0.00"
+          },
+          {
+            "name": "Total Delivered Orders",
+            "expression": "SUM(vw_monthly_sales_performance[total_orders])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Overall AOV",
+            "expression": "DIVIDE([Total Delivered Sales], [Total Delivered Orders])",
+            "formatString": "\"R$\"#,0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "vw_monthly_sales_performance",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5000\", \"olist_db\"),",
+                "    public_vw_monthly_sales_performance = Source{[Schema=\"public\",Item=\"vw_monthly_sales_performance\"]}[Data]",
+                "in",
+                "    public_vw_monthly_sales_performance"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "vw_repeat_customer_summary",
+        "columns": [
+          {
+            "name": "total_unique_customers",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "total_unique_customers"
+          },
+          {
+            "name": "one_time_customers",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "one_time_customers"
+          },
+          {
+            "name": "repeat_customers",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "repeat_customers"
+          },
+          {
+            "name": "repeat_customer_pct",
+            "dataType": "double",
+            "formatString": "0.00\"%\"",
+            "sourceColumn": "repeat_customer_pct"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "vw_repeat_customer_summary",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5000\", \"olist_db\"),",
+                "    public_vw_repeat_customer_summary = Source{[Schema=\"public\",Item=\"vw_repeat_customer_summary\"]}[Data]",
+                "in",
+                "    public_vw_repeat_customer_summary"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "vw_customer_order_distribution",
+        "columns": [
+          {
+            "name": "delivered_orders",
+            "dataType": "int64",
+            "formatString": "0",
+            "sourceColumn": "delivered_orders"
+          },
+          {
+            "name": "customers",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "customers"
+          },
+          {
+            "name": "customer_pct",
+            "dataType": "double",
+            "formatString": "0.00\"%\"",
+            "sourceColumn": "customer_pct"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "vw_customer_order_distribution",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5000\", \"olist_db\"),",
+                "    public_vw_customer_order_distribution = Source{[Schema=\"public\",Item=\"vw_customer_order_distribution\"]}[Data]",
+                "in",
+                "    public_vw_customer_order_distribution"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "vw_monthly_new_vs_returning_customers",
+        "columns": [
+          {
+            "name": "purchase_month",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM",
+            "sourceColumn": "purchase_month"
+          },
+          {
+            "name": "active_customers",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "active_customers"
+          },
+          {
+            "name": "new_customers",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "new_customers"
+          },
+          {
+            "name": "returning_customers",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "sourceColumn": "returning_customers"
+          },
+          {
+            "name": "returning_customer_pct",
+            "dataType": "double",
+            "formatString": "0.00\"%\"",
+            "sourceColumn": "returning_customer_pct"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "vw_monthly_new_vs_returning_customers",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5000\", \"olist_db\"),",
+                "    public_vw_monthly_new_vs_returning_customers = Source{[Schema=\"public\",Item=\"vw_monthly_new_vs_returning_customers\"]}[Data]",
+                "in",
+                "    public_vw_monthly_new_vs_returning_customers"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

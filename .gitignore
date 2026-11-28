@@ -1,0 +1,24 @@
+# Python cache & environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Large raw and processed datasets (download raw from Kaggle, run notebooks to regenerate)
+data/raw/*.csv
+data/processed/*.csv
+
+# Power BI local cache and temporary files
+powerbi/**/.pbi/
+*.abf
+localSettings.json
+SecurityBindings
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
