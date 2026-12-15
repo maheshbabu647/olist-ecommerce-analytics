@@ -48,8 +48,14 @@ All SQL queries are saved in [`sql/Business_questions.sql`](sql/Business_questio
 
 ---
 
-### 2. Which product categories generate the most revenue? *(Pending)*
-- *Status: Upcoming — SQL query and findings will be added here.*
+### 2. Which product categories generate the most revenue? *(Completed — Queries 9–11)*
+- **What I checked:** Delivered merchandise revenue (`SUM(order_items.price)`, excluding freight) by product category. *(Profit is not calculated because product costs and other expenses are unavailable.)*
+- **Results:**
+  - **Beauty & Health** ranked #1, contributing **9.327%** of total delivered merchandise revenue.
+  - **Watches & Gifts** ranked #2 (**8.820%**), and **Bed, Table & Bath** ranked #3 (**7.741%**).
+  - The **top 5 categories** collectively contributed **39.832%** of total revenue.
+  - The **top 10 categories** generated **62.431%** of total revenue, while the remaining categories contributed **37.569%**.
+- **Finding:** Revenue is spread across multiple categories rather than dominated by a single category, though a relatively small group (the top 10 categories) accounts for ~**62.4%** of delivered merchandise revenue.
 
 ---
 

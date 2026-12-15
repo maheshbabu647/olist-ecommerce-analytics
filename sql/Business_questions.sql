@@ -2,6 +2,7 @@
 --
 -- Module 1: Sales Performance Analysis (BQ1) - Queries 1 to 5
 -- Module 2: Customer Behaviour & Repeat Purchases (BQ6) - Queries 6 to 8
+-- Module 3: Product & Category Revenue Analysis (BQ2) - Queries 9 to 11
 
 
 -- ============================================================================
@@ -246,3 +247,112 @@ FROM customer_first_month
 
 GROUP BY purchase_month
 ORDER BY purchase_month;
+
+
+-- ============================================================================
+-- MODULE 3: PRODUCT & CATEGORY REVENUE ANALYSIS (BQ2)
+-- Question: Which product categories generate the most revenue?
+-- ============================================================================
+
+
+-- Query 9: Delivered merchandise revenue by product category
+-- Goal: Rank all product categories by total delivered merchandise revenue (order_items.price).
+
+SELECT
+    COALESCE(p.product_category_name, 'unknown') AS product_category,
+    SUM(oi.price) AS total_product_revenue
+
+FROM products AS p
+
+LEFT JOIN (
+    order_items AS oi
+    INNER JOIN orders AS o
+        ON oi.order_id = o.order_id
+        AND o.order_status = 'delivered'
+)
+    ON p.product_id = oi.product_id
+
+GROUP BY COALESCE(p.product_category_name, 'unknown')
+ORDER BY SUM(oi.price) DESC;
+
+
+-- Query 10: Top 10 product categories by revenue share
+-- Goal: Calculate each top category's percentage contribution to total delivered merchandise revenue.
+
+WITH total_revenue AS (
+    SELECT
+        SUM(COALESCE(oi.price, 0)) AS total_revenue
+
+    FROM order_items AS oi
+
+    INNER JOIN orders AS o
+        ON oi.order_id = o.order_id
+        AND o.order_status = 'delivered'
+),
+
+category_revenue AS (
+    SELECT
+        COALESCE(p.product_category_name, 'unknown') AS product_category,
+        SUM(COALESCE(oi.price, 0)) AS total_category_revenue
+
+    FROM products AS p
+
+    INNER JOIN order_items AS oi
+        ON p.product_id = oi.product_id
+
+    INNER JOIN orders AS o
+        ON oi.order_id = o.order_id
+        AND o.order_status = 'delivered'
+
+    GROUP BY COALESCE(p.product_category_name, 'unknown')
+)
+
+SELECT
+    cr.product_category,
+    ROUND((cr.total_category_revenue / tr.total_revenue) * 100, 3) AS category_revenue_contribution
+
+FROM category_revenue AS cr
+
+CROSS JOIN total_revenue AS tr
+
+ORDER BY category_revenue_contribution DESC
+LIMIT 10;
+
+
+-- Query 11: Combined revenue share of the top 10 categories
+-- Goal: Measure what percentage of total delivered merchandise revenue comes from the top 10 categories.
+
+WITH category_revenue AS (
+    SELECT
+        COALESCE(p.product_category_name, 'unknown') AS product_category,
+        SUM(oi.price) AS total_product_revenue
+
+    FROM products AS p
+
+    LEFT JOIN (
+        order_items AS oi
+        INNER JOIN orders AS o
+            ON oi.order_id = o.order_id
+            AND o.order_status = 'delivered'
+    )
+        ON p.product_id = oi.product_id
+
+    GROUP BY COALESCE(p.product_category_name, 'unknown')
+    ORDER BY SUM(oi.price) DESC
+)
+
+SELECT
+    ROUND(
+        (
+            SELECT SUM(total_product_revenue)
+            FROM (
+                SELECT total_product_revenue
+                FROM category_revenue
+                LIMIT 10
+            ) AS top_10
+        ) * 100.0 / SUM(total_product_revenue),
+        3
+    ) AS top_10_cat_cont
+
+FROM category_revenue AS cr;
+
